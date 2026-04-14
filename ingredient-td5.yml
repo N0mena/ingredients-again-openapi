@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info: 
+  title: openapi ingredients
+  vesrion: 1.0.0
+servers:
+  -url: 'http://localhost:8080'
+paths:
+  /ingredients:
+    get:
+      responses:
+        200:
+        description: Liste des ingrédients récupérés depuis la base de donnée
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                §ref: '#/components/schemas/Ingredient'
+
+  /ingredients/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: identifiant de l'ingredient
+          schema:
+            type: integer
+      responses:
+        200:
+          description: ingredient trouvé relatif à l'identifiant
+          content:
+            application/json:
+              schema:
+                §ref: '#/components/schemas/Ingredient'
+        400:
+          description: Ingredient non retrouvé relatif à l'identifiant
+          content:
+            text/plain:
+              schema: 
+                type: string
+                example: Ingredient.id=3 is not found
+     
+components:
+  schemas:
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+
+  /ingredients/{id}/stock:
+    get:
+      parameters:
+        - name: id  
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: identifiant de l'ingredient
+
+        - name: at
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Date/heure de consultation stock
+
+        - name: unit
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [PCS, KG, L]
+          description: Unité de stock
+        
+      responses:
+        200:
+          description: Stock récupéré avec succés
+          content: 
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unit:
+                    type: string
+                  stock:
+                    type: number
+        400:
+          description: Paramètre manquant
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Either mandatory query parameter `at` or `unit` is not provided.
+        400:
+          description: Ingredient introuvable
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Ingredient.id=2 is not found
+      
